@@ -13,7 +13,7 @@ class Compiler private constructor(
 
         const val MAX_SCREEN_NODES = 1000
 
-        const val LEVEL = 30
+        const val LEVEL = 31
         private const val MAX_ASSET_BYTES = 2 shl 20
 
         private const val MAX_PAGE = 1000
@@ -284,6 +284,7 @@ class Compiler private constructor(
         if (ast.kind == OwlKind.App) return app(body, meta, level, requires, globals.map { it!! }, triggers)
         if (ast.kind == OwlKind.Panel) return panel(body, meta, level, requires, globals.map { it!! }, triggers)
         if (ast.kind == OwlKind.Keybar || ast.kind == OwlKind.Strip) return bar(body, meta, level, requires, globals.map { it!! }, triggers)
+        if (ast.kind == OwlKind.Wallpaper) return wallpaper(body, meta, level, requires, globals.map { it!! }, triggers)
         val allowed = if (isFace) FACE_PROPS else WIDGET_PROPS
         for (p in body.props) {
             if (p.name !in allowed) fail("unknown ${ast.kind.word} property '${p.name}' (${allowed.joinToString()})", p.pos)
@@ -505,6 +506,51 @@ class Compiler private constructor(
             programs = scripts.flatMap(ShellWords::programs).toSortedSet(),
             animated = animated,
             terminal = terminal,
+            shaders = shaders,
+            nodeCount = nodes,
+            kind = ast.kind,
+        )
+    }
+
+    private fun wallpaper(
+        body: Body,
+        meta: Map<String, Value>,
+        level: Int,
+        requires: Map<String, List<String>>,
+        globals: List<Global>,
+        triggers: List<Trigger>,
+    ): Program {
+        since(WALLPAPER_FILE, 0)
+        body.props.firstOrNull { it.name != "fps" }?.let {
+            fail("a wallpaper only takes fps; the launcher draws it behind home's pages, as large as the screen", it.pos)
+        }
+        body.handlers.firstOrNull()?.let { fail("a wallpaper is behind home's pages, so no touch reaches it: it has no handlers", it.pos) }
+        body.items.firstOrNull { it is Item.Node && it.type == "screen" }?.let { fail("a wallpaper has no screen { }: its nodes are home's background", it.pos) }
+        nodes = 0
+        maxNodes = MAX_SCREEN_NODES
+        inScreen = true
+        val tree = items(body.items, root, Children.UI)
+        if (tree.isEmpty()) fail("a wallpaper needs at least one node, like Shader { fill: true; code: \"…\" } or Canvas { fill: true }", 0)
+        if (terminal) fail("a Terminal needs touch and a keyboard, and a wallpaper gets neither: put it on a face or a widget", 0)
+        (screenAction ?: openScreen)?.let { fail("screen() and close() open and close a widget's screen { }; a wallpaper stays behind home", it) }
+        val fps = body.props.firstOrNull { it.name == "fps" }?.let(::frameRate)
+        finish(level)
+        return Program(
+            name = ast.name ?: ast.kind.word,
+            meta = meta,
+            level = level,
+            rtl = level >= RTL_LEVEL && textsRtl,
+            globals = globals,
+            screen = tree,
+            fps = fps,
+            triggers = triggers,
+            commands = commands.toList(),
+            secretHosts = secretHosts.mapValues { it.value.sorted() },
+            warnings = warnings.toList(),
+            requires = requires,
+            needsLinux = guest || requires.isNotEmpty(),
+            programs = scripts.flatMap(ShellWords::programs).toSortedSet(),
+            animated = animated,
             shaders = shaders,
             nodeCount = nodes,
             kind = ast.kind,
@@ -1125,6 +1171,7 @@ class Compiler private constructor(
         }
         val handlers =
             body.handlers.associate { h ->
+                if (ast.kind == OwlKind.Wallpaper) fail("a wallpaper is behind home's pages, so no touch reaches it: ${h.name} would never run", h.pos)
                 if (h.name !in HANDLER_PARAMS) fail("unknown handler '${h.name}' (${HANDLER_PARAMS.keys.joinToString()})", h.pos)
                 if (h.name == "onKey") fail("onKey goes at the top of a panel, next to onSubmit", h.pos)
                 if (h.name == "onDragEnd" && body.handlers.none { it.name == "onDrag" }) fail("onDragEnd runs when an onDrag drag ends: add onDrag", h.pos)
@@ -1160,7 +1207,7 @@ class Compiler private constructor(
             browser = true
             if (repeated > 0) fail("a Browser can't go inside a for or a component: its page is the node's, so each copy would close the others'; write it out, two at most", n.pos)
             if (inScreen != false || (ast.kind != OwlKind.Widget && ast.kind != OwlKind.Face)) {
-                fail("a Browser goes on a widget's tile or a face, not in a screen { }, an app, a panel, the key bar or the strip", n.pos)
+                fail("a Browser goes on a widget's tile or a face, not in a screen { }, an app, a panel, a wallpaper, the key bar or the strip", n.pos)
             }
             if (++browsers > MAX_BROWSERS) {
                 fail("a widget has room for $MAX_BROWSERS Browsers, each a web view of its own: show another page by setting a Browser's url instead", n.pos)

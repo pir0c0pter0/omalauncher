@@ -261,6 +261,13 @@ fun WidgetStrip(
 ) = ScreenNodes(inst, modifier, if (vertical) Modifier.fillMaxHeight() else Modifier.fillMaxWidth(), ripple = true)
 
 @Composable
+fun WidgetWallpaper(
+    inst: WidgetInstance,
+    paused: () -> Boolean,
+    modifier: Modifier = Modifier,
+) = CompositionLocalProvider(LocalScreenHidden provides paused) { ScreenNodes(inst, modifier, Modifier.fillMaxSize(), ripple = false) }
+
+@Composable
 private fun ScreenNodes(
     inst: WidgetInstance,
     modifier: Modifier,

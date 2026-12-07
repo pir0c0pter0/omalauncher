@@ -517,6 +517,7 @@ private fun kindPlural(kind: OwlKind) =
         OwlKind.Panel -> R.string.store_kind_panels
         OwlKind.Keybar -> R.string.store_kind_keybars
         OwlKind.Strip -> R.string.store_kind_strips
+        OwlKind.Wallpaper -> R.string.store_kind_wallpapers
     }
 
 @StringRes
@@ -528,6 +529,7 @@ internal fun kindName(kind: OwlKind) =
         OwlKind.Panel -> R.string.store_kind_panel
         OwlKind.Keybar -> R.string.store_kind_keybar
         OwlKind.Strip -> R.string.store_kind_strip
+        OwlKind.Wallpaper -> R.string.store_kind_wallpaper
     }
 
 @StringRes
@@ -539,6 +541,7 @@ private fun pickText(kind: OwlKind) =
         OwlKind.Panel -> R.string.store_pick_panel
         OwlKind.Keybar -> R.string.store_pick_keybar
         OwlKind.Strip -> R.string.store_pick_strip
+        OwlKind.Wallpaper -> R.string.store_pick_wallpaper
     }
 
 @Composable
@@ -1061,7 +1064,7 @@ private fun Detail(
                     when (market.kind) {
                         OwlKind.Widget -> stringResource(R.string.store_add_to_page, page)
                         OwlKind.Face -> stringResource(R.string.store_add_as_face)
-                        OwlKind.App, OwlKind.Panel, OwlKind.Keybar, OwlKind.Strip -> stringResource(R.string.store_install)
+                        OwlKind.App, OwlKind.Panel, OwlKind.Keybar, OwlKind.Strip, OwlKind.Wallpaper -> stringResource(R.string.store_install)
                     },
                     Palette.accent,
                     Modifier.passesKeys(),
@@ -1127,7 +1130,7 @@ internal fun AddedMark(kind: OwlKind) =
             OwlKind.Face -> stringResource(R.string.store_added_face)
             OwlKind.App -> stringResource(R.string.store_added_app)
             OwlKind.Panel -> stringResource(R.string.store_added_panel)
-            OwlKind.Keybar, OwlKind.Strip -> stringResource(R.string.store_added_keybar)
+            OwlKind.Keybar, OwlKind.Strip, OwlKind.Wallpaper -> stringResource(R.string.store_added_keybar)
         },
         style = Mono.copy(color = Palette.green),
     )

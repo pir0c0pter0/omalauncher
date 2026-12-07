@@ -33,6 +33,9 @@ private fun OwlKind.what() =
         OwlKind.Strip ->
             "the app strip (strip \"name\" { }: the strip of recent apps above the prompt bar on my home screen, as docs/strip.md " +
                 "says). The launcher shows ${WidgetEngine.STRIP}, so change that file rather than making a new one"
+        OwlKind.Wallpaper ->
+            "an animated wallpaper (wallpaper \"name\" { }: drawn behind the pages of my home screen, as docs/wallpaper.md " +
+                "says). The launcher shows ${WidgetEngine.WALLPAPER}, so write that file"
     }
 
 fun newOwlCommand(
@@ -73,6 +76,7 @@ private fun OwlKind.noun() =
         OwlKind.Panel -> "panel"
         OwlKind.Keybar -> "terminal key bar"
         OwlKind.Strip -> "app strip"
+        OwlKind.Wallpaper -> "animated wallpaper"
     }
 
 fun editByVoicePrompt(spec: WidgetSpec): String {
@@ -101,6 +105,8 @@ fun publishWidgetCommand(
                     "with the screen picture owl-check points to next to it as preview.png. It needs an icon: (see docs/apps.md)"
             OwlKind.Panel -> "panel" to "the panel as panels/<my GitHub username in lowercase>/<a short name>/panel.owl, with the screen picture owl-check points to next to it as preview.png"
             OwlKind.Keybar -> "terminal key bar" to "the keys as keybars/<my GitHub username in lowercase>/<a short name>/keybar.owl, with the screen picture owl-check points to next to it as preview.png"
+            OwlKind.Wallpaper ->
+                "animated wallpaper" to "the wallpaper as wallpapers/<my GitHub username in lowercase>/<a short name>/wallpaper.owl, with the screen picture owl-check points to next to it as preview.png"
             OwlKind.Strip -> "app strip" to "the strip as strips/<my GitHub username in lowercase>/<a short name>/strip.owl, with the screen picture owl-check points to next to it as preview.png"
         }
     val prompt =

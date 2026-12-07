@@ -1,0 +1,36 @@
+wallpaper "rain" {
+  // Digital rain behind home's pages, in the theme's green over the background picture. Move it up to the widgets
+  // folder as wallpaper.owl to use it; with a dark background picture the glyphs stand out.
+  meta { description: "Digital rain falling behind home's pages, in the theme's colors"; version: "1.0"; license: "MIT"; category: "system"; owl: 31 }
+  // The rain steps a whole row at a time, at most 14 rows a second: 20 frames a second show every step.
+  fps: 20
+
+  let glyphs = "ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ0123456789Z:.=*+-<>"
+  let rainRows = floor((screenHeight ?? 900) / 18) + 1
+  // One drop a column, most columns: each falls at its own speed, with its own tail, and waits its own while below the screen.
+  let drops = range(floor((screenWidth ?? 412) / 20) + 1).filter(c => hash(c, 5) < 0.85).map(c => {
+    c: c,
+    speed: 5 + hash(c, 1) * 9,
+    tail: 6 + floor(hash(c, 2) * 10),
+    period: rainRows + 16 + floor(hash(c, 3) * rainRows * 0.4),
+    start: hash(c, 4) * rainRows * 2,
+    flicker: 1 + hash(c, 6) * 3
+  })
+
+  Canvas {
+    fill: true
+    // Dim enough to read home's tiles and bare icons over it: the layer's number is its opacity.
+    layer(0.4) {
+      for d in drops {
+        let head = floor((time * d.speed + d.start) % d.period)
+        for k in range(d.tail) {
+          let r = head - k
+          if r >= 0 && r < rainRows {
+            let g = floor(hash(d.c, r) * 997 + time * d.flicker) % len(glyphs)
+            text(sub(glyphs, g, g + 1), d.c * 20 + 10, r * 18 + 9, size: 13, align: center, color: k == 0 ? mix(foreground, green, 0.25) : alpha(green, 1 - k / d.tail))
+          }
+        }
+      }
+    }
+  }
+}

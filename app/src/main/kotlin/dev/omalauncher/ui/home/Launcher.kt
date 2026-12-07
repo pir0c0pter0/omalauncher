@@ -1,5 +1,15 @@
 package dev.omalauncher.ui.home
 
+import android.content.Context
+import android.content.IntentFilter
+import android.os.PowerManager
+import androidx.compose.runtime.key
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.input.pointer.pointerInput
+import dev.omalauncher.system.registerNotExported
+import dev.omalauncher.widgets.render.WidgetWallpaper
+import dev.omalauncher.widgets.runtime.WidgetInstance
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
@@ -139,8 +149,9 @@ private fun DesktopScreen(
             }
         }
     }
-    if (!state.faceShowing) SystemBarFrames()
     val covered = remember(state) { { state.homeCovered || runtime.widgets.openScreen != null } }
+    runtime.widgets.wallpaperInstance()?.let { HomeWallpaper(it, covered) }
+    if (!state.faceShowing) SystemBarFrames()
     val backdrop = remember(runtime, state) { Backdrop({ runtime.themes.background }, { state.wallpaperOffset }) }
     CompositionLocalProvider(LocalHomeCovered provides covered, LocalBackdrop provides backdrop) {
         HomeScreen(runtime, state, Modifier.fillMaxSize())
@@ -437,3 +448,32 @@ private fun Modifier.leavesWith(state: LauncherState): Modifier =
         alpha = 1f - out
         translationY = out * size.height
     }
+
+@Composable
+private fun HomeWallpaper(
+    inst: WidgetInstance,
+    covered: () -> Boolean,
+) {
+    val context = LocalContext.current
+    val saving by produceState(context.powerSaving(), context) {
+        val receiver = context.registerNotExported(IntentFilter(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED)) { value = context.powerSaving() }
+        awaitDispose { context.unregisterReceiver(receiver) }
+    }
+    val paused = remember(covered) { { covered() || saving } }
+    Box(Modifier.fillMaxSize().graphicsLayer().clipToBounds()) {
+        key(inst) { WidgetWallpaper(inst, paused, Modifier.fillMaxSize()) }
+        TouchStop(Modifier.matchParentSize())
+    }
+}
+
+@Composable
+private fun TouchStop(modifier: Modifier) = Box(modifier.pointerInput(Unit) {})
+
+private fun Context.powerSaving() = getSystemService(PowerManager::class.java)?.isPowerSaveMode == true
+
+@Composable
+internal fun WallpaperPreview(inst: WidgetInstance) {
+    Box(Modifier.fillMaxSize().background(Palette.background)) {
+        WidgetWallpaper(inst, { false }, Modifier.fillMaxSize())
+    }
+}

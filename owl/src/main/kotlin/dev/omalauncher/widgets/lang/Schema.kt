@@ -140,7 +140,8 @@ internal val SINCE =
         listOf("android.calls", "calls").associateWith { 29 } +
         mapOf("paste" to 29) +
         listOf("android.sms", "sms").associateWith { 29 } +
-        mapOf("launcher(\"lock\")" to 30)
+        mapOf("launcher(\"lock\")" to 30) +
+        mapOf(WALLPAPER_FILE to 31)
 
 internal const val RTL_LEVEL = 27
 
@@ -183,6 +184,8 @@ internal const val PANEL_KEYBOARD = "panel keyboard"
 internal const val KEYBAR_FILE = "keybar \"…\" { }"
 
 internal const val STRIP_FILE = "strip \"…\" { }"
+
+internal const val WALLPAPER_FILE = "wallpaper \"…\" { }"
 
 internal const val QUERY = "query"
 

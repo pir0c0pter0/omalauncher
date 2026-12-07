@@ -96,6 +96,7 @@ import dev.omalauncher.theme.ThemeDownload
 import dev.omalauncher.theme.ThemeStore
 import dev.omalauncher.theme.Toml
 import dev.omalauncher.widgets.WidgetEngine
+import dev.omalauncher.widgets.lang.OwlKind
 import dev.omalauncher.widgets.editWidgetCommand
 import java.io.File
 import kotlin.math.ceil
@@ -171,6 +172,9 @@ fun StyleScreen(
             Flag(R.string.style_home_apps, R.string.style_boxed, R.string.style_icon_only, style, Style.APP_TILES)
             Flag(R.string.style_recent_apps, R.string.style_shown, R.string.style_hidden, style, Style.RECENT_APPS)
             if (style.style[Style.RECENT_APPS]) BarFileOption(runtime, onAgent, STRIP_TEXTS)
+            if (runtime.widgets.specs.any { it.file.name == WidgetEngine.WALLPAPER && it.kind == OwlKind.Wallpaper }) {
+                Flag(R.string.style_animated_wallpaper, R.string.style_on, R.string.style_off, style, Style.ANIMATED_WALLPAPER)
+            }
             Flag(R.string.style_empty_page_left, R.string.style_shown, R.string.style_hidden, style, Style.EMPTY_PAGE_LEFT)
             Flag(R.string.style_empty_page_right, R.string.style_shown, R.string.style_hidden, style, Style.EMPTY_PAGE_RIGHT)
             Flag(R.string.style_parallax, R.string.style_on, R.string.style_off, style, Style.PARALLAX)

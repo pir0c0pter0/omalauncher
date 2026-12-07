@@ -5,7 +5,7 @@ written in OWL, a small declarative language in the spirit of QML. Its first
 word says what it is: `widget "name" { }` is a home-screen tile, `face "name" { }` a face, a whole home page
 left of your first one (docs/faces.md), and `app "name" { }` an app in the app drawer that opens full screen
 (docs/apps.md). `panel "name" { }` is a view a swipe on home opens (docs/panels.md), and `keybar "name" { }` the terminal key bar
-over the keyboard while typing in a terminal (docs/keybar.md), and `strip "name" { }` the strip of recent apps above home's prompt bar (docs/strip.md). Everything here and in docs/ is about widgets unless it says otherwise; the others are written
+over the keyboard while typing in a terminal (docs/keybar.md), and `strip "name" { }` the strip of recent apps above home's prompt bar (docs/strip.md); `wallpaper "name" { }` is an animated wallpaper behind home's pages (docs/wallpaper.md). Everything here and in docs/ is about widgets unless it says otherwise; the others are written
 the same way. Save a file and it appears within a second. Then run `owl-check <file>`:
 
 ```
@@ -85,7 +85,7 @@ A file holds declarations, then the nodes it shows:
   while a is null. Lists have `map`, `filter`, `sortBy` and the rest. Colors are the theme's names (`accent`,
   `foreground`, `muted`, `red`, ...), so widgets follow theme changes.
 - `meta { owl: 12 }` says which version of the language the file needs. Declare the highest it uses; without it,
-  it's 1. This launcher has 30.
+  it's 1. This launcher has 31.
 - Text is written in the language of whoever uses the widget. One meant for the store keeps its text in
   `strings { en { ... } id { ... } }` and shows `str.name`, the phone's language's (owl 16, see Text in more
   languages in docs/declarations.md).
@@ -93,7 +93,7 @@ A file holds declarations, then the nodes it shows:
 ## The docs
 
 The rest is in `docs/`. Read the ones for what you're making before you write: a widget usually needs
-declarations.md, nodes.md, expressions.md and handlers.md; a face, an app, a panel, a key bar or the strip their own file too.
+declarations.md, nodes.md, expressions.md and handlers.md; a face, an app, a panel, a key bar, the strip or a wallpaper their own file too.
 A snippet there that doesn't start with `widget "…" {` is a part of one: it goes inside a file's braces, with the
 sources and states it reads (`load`, `cpu`) declared there.
 
@@ -112,6 +112,7 @@ sources and states it reads (`load`, `cpu`) declared there.
 | docs/panels.md | panels a swipe opens, the app drawer among them |
 | docs/keybar.md | the terminal key bar over the keyboard |
 | docs/strip.md | the strip of recent apps above home's prompt bar |
+| docs/wallpaper.md | an animated wallpaper behind home's pages |
 | docs/home.md | home's layout.toml, and reaching a running widget from scripts with `owl-send` |
 | docs/sharing.md | the widget store, and sharing a file as a link or QR code |
 | docs/versions.md | what each owl version added |
@@ -154,6 +155,7 @@ docs say what's current.
 | faces, a whole page | `examples/00-start` (frost, Grid, spans), `examples/01-minimal`, `examples/02-pixel`, `examples/03-matrix` |
 | panels and the prompt bar | `drawer.owl` (lazy lists, search with rank, Popup), `controls.owl` (the phone's switches, volume, media and notifications), `examples/65-ai-bar` (android.agents, ask, open) |
 | the strip above the prompt bar | `strip.owl` (android.strip, a Row that scrolls, a long-press menu), `examples/strip-pinned` (apps kept in place, sized to fit) |
+| an animated wallpaper | `examples/wallpaper-rain` (a digital rain on a Canvas, sized by `screenWidth` and `screenHeight`, 20 frames a second) |
 | the terminal key bar | `keybar.owl`, `examples/keybar-layers` (latch, layers), `examples/keybar-vim`, `examples/keybar-gamepad`, `examples/keybar-commands` (typeText) |
 | a live terminal | `45-terminal` |
 | a web page in a tile | `examples/46-browser`, and a face with a terminal and a page in tabs in docs/browser.md |
@@ -161,7 +163,7 @@ docs say what's current.
 
 ## Limits
 
-A widget's tile has at most 500 nodes (a face, an app, a panel, a key bar, the strip or a widget's `screen { }` 1000), 4000 drawing calls per frame, lists of 1000
+A widget's tile has at most 500 nodes (a face, an app, a panel, a key bar, the strip, a wallpaper or a widget's `screen { }` 1000), 4000 drawing calls per frame, lists of 1000
 items, 64 images and 128 SVGs on show at once (a view with more draws only those, and says so
 in `.errors/`), and a step budget per update. Launchers before owl 28 stop at 2000 drawing calls
 and 32 images: a file that needs more declares `owl: 28`. A widget that draws slowly animates at

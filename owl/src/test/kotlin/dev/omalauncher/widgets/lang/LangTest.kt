@@ -1288,6 +1288,34 @@ class LangTest {
         assertTrue(compileError("widget {\n meta { owl: 15 }\n keyboard: false\n Text { text: 1 } }").isNotEmpty())
     }
 
+    @Test fun aWallpaperIsAFileOfItsOwn() {
+        val p =
+            Compiler.compile(
+                "wallpaper \"rain\" {\n meta { owl: 31 }\n fps: 20\n source m = android.modes\n" +
+                    " Canvas { fill: true\n circle(screenWidth / 2, screenHeight / 2 + sin(time) * 20, 40, fill: accent) } }",
+            )
+        assertEquals(OwlKind.Wallpaper, p.kind)
+        assertEquals("rain", p.name)
+        assertTrue(p.root.isEmpty())
+        assertEquals(1, p.screen!!.size)
+        assertTrue(p.animated)
+        assertNotNull(p.fps)
+        assertFalse(p.needsLinux)
+        assertEquals(OwlKind.Wallpaper, OwlKind.of("// behind home\nwallpaper \"x\" { }"))
+        assertEquals("wallpaper", Compiler.compile("wallpaper {\n meta { owl: 31 }\n Text { text: 1 } }").name)
+
+        assertTrue(compileError("wallpaper {\n meta { owl: 30 }\n Text { text: 1 } }").contains("needs owl 31"))
+        assertTrue(compileError("wallpaper {\n meta { owl: 31 }\n size: 2x2\n Text { text: 1 } }").contains("a wallpaper only takes fps"))
+        assertTrue(compileError("wallpaper {\n meta { owl: 31 }\n fps: 90\n Text { text: 1 } }").contains("fps is a number of frames a second"))
+        assertTrue(compileError("wallpaper {\n meta { owl: 31 }\n onTap: haptic()\n Text { text: 1 } }").contains("it has no handlers"))
+        assertTrue(compileError("wallpaper {\n meta { owl: 31 }\n Text { text: 1; onTap: haptic() } }").contains("onTap would never run"))
+        assertTrue(compileError("wallpaper {\n meta { owl: 31 }\n screen { Text { text: 1 } } }").contains("a wallpaper has no screen { }"))
+        assertTrue(compileError("wallpaper {\n meta { owl: 31 }\n}").contains("a wallpaper needs at least one node"))
+        assertTrue(compileError("wallpaper {\n meta { owl: 31 }\n Terminal { } }").contains("a wallpaper gets neither"))
+        assertTrue(compileError("wallpaper {\n meta { owl: 31 }\n Browser { url: \"https://example.com\" } }").contains("a wallpaper, the key bar or the strip"))
+        assertTrue(compileError("pane \"x\" { }").contains("or wallpaper \"name\" {"))
+    }
+
     @Test fun theStripIsAFileOfItsOwn() {
         val p =
             Compiler.compile(

@@ -273,6 +273,10 @@ class WidgetEngine(
 
     fun stripInstance(): WidgetInstance? = stripSpec()?.let(::instance)
 
+    fun wallpaperSpec(): WidgetSpec? = specs.firstOrNull { it.file.name == WALLPAPER && it.kind == OwlKind.Wallpaper && it.program != null }?.takeIf { LauncherStyle.animatedWallpaper && !waitsForLinux(it) }
+
+    fun wallpaperInstance(): WidgetInstance? = wallpaperSpec()?.let(::instance)
+
     var stripVertical by mutableStateOf(false)
 
     private val stripPrefs = LauncherData.prefs(context)
@@ -807,6 +811,7 @@ class WidgetEngine(
                     OwlKind.Panel -> "a panel has no tile"
                     OwlKind.Keybar -> "the terminal key bar has no tile"
                     OwlKind.Strip -> "the strip has no tile"
+                    OwlKind.Wallpaper -> "a wallpaper has no tile"
                     else -> "an app has no tile"
                 }
         writeCheck(spec.file, hash, "ok", if (ok) "$tile\nscreen $hash ${dm.widthPixels}x${dm.heightPixels}" else "$tile; rendering its screen failed")
@@ -880,6 +885,7 @@ class WidgetEngine(
         if (spec.kind == OwlKind.Keybar) return keybarShown > 0
         if (!visible) return false
         if (spec.kind == OwlKind.Strip) return LauncherStyle.recentApps && stripSpec()?.file?.name == spec.file.name
+        if (spec.kind == OwlKind.Wallpaper) return wallpaperSpec()?.file?.name == spec.file.name
         if (spec.file.name == openScreen) return true
         if (spec.kind == OwlKind.Panel) return spec.file.name in shownPanels || spec.file.name in gesturePanels()
         if (!onHome(spec)) return false
@@ -1075,6 +1081,7 @@ class WidgetEngine(
         const val STOCK_KEYBAR = ".stock-keybar.owl"
 
         const val STRIP = "strip.owl"
+        const val WALLPAPER = "wallpaper.owl"
 
         const val STOCK_STRIP = ".stock-strip.owl"
         private const val STRIP_HEIGHT = "strip_height_px"
@@ -1141,7 +1148,9 @@ class WidgetEngine(
             The app drawer is the panel drawer.owl there: to change the drawer, edit it; .stock-drawer.owl is the drawer
             as this launcher ships it. Likewise keybar.owl (`keybar "name" { }`) is the terminal key bar over the soft
             keyboard while typing in a terminal, and .stock-keybar.owl the bar as shipped; strip.owl (`strip "name" { }`)
-            is the strip of recent apps above home's prompt bar, and .stock-strip.owl the strip as shipped.
+            is the strip of recent apps above home's prompt bar, and .stock-strip.owl the strip as shipped. An animated
+            wallpaper is $WALLPAPER (`wallpaper "name" { }`, docs/wallpaper.md), drawn behind home's pages over the
+            background picture; there is none until that file exists.
 
             Saved files show up on the phone within a second. After saving, run `owl-check <file>`: it prints the errors
             and the path of a PNG of the tile or view, drawn with live data; look at it to check the layout. examples/

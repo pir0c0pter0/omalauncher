@@ -29,6 +29,7 @@ import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import dev.omalauncher.ui.LauncherDirection
 import dev.omalauncher.ui.KeybarPreview
 import dev.omalauncher.ui.home.StripPreview
+import dev.omalauncher.ui.home.WallpaperPreview
 import dev.omalauncher.ui.home.LocalOffscreen
 import dev.omalauncher.ui.home.OwlAppWindow
 import dev.omalauncher.ui.home.PanelPreview
@@ -87,6 +88,7 @@ internal class Previews(
                 OwlKind.Panel -> PanelPreview(instance)
                 OwlKind.Keybar -> KeybarPreview(instance)
                 OwlKind.Strip -> StripPreview(instance)
+                OwlKind.Wallpaper -> WallpaperPreview(instance)
                 else -> WidgetScreenPanel(spec, instance, onDismiss = {})
             }
         }

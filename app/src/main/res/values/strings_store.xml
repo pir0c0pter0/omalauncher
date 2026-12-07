@@ -263,4 +263,7 @@
     <string name="store_panel_not_now">not now</string>
     <string name="store_panel_on">✓ opens with %1$s</string>
     <string name="store_panel_pick">pick a gesture</string>
+    <string name="store_kind_wallpapers">wallpapers</string>
+    <string name="store_kind_wallpaper">wallpaper</string>
+    <string name="store_pick_wallpaper">pick a wallpaper to see what it installs and runs</string>
 </resources>
